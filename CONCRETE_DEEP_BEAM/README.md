@@ -1,6 +1,6 @@
 # EXAMPLE 01: NONLINEAR STRUT-AND-TIE MODEL OF A CONCRETE DEEP BEAM IN OPENSEESPY
 
-![alt text]() 
+![alt text](https://github.com/salardelavar/OPENSEES_SALAR/blob/main/CONCRETE_DEEP_BEAM/EXAMPLE_01/COVER.png) 
 
 
 
