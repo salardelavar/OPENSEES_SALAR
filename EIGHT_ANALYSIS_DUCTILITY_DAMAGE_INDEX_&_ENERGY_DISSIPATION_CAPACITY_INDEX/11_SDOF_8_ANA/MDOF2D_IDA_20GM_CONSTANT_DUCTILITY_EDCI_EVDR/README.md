@@ -10,7 +10,7 @@ EVDR   = 100 * Ed / (4*pi*Es),  Es = 0.5*Fmax*umax
 
 DI     = (Dd - Dy) / (Du - Dy)
 
-# FLOWCHART DOCUMENT: PDF_FLOWCHART_Seismic_Ductility.pdf
+# FLOWCHART DOCUMENT: PDF_FLOWCHART_IDA_20GM_ConstantDuctility_Flowchart.PDF
 
 # 200 SEISMIC GROUND MOTIONS ANALYSIS
 ![alt text](SEISMIC_GROUND_MOTION_ANALYSIS.png)
