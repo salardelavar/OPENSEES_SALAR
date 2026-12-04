@@ -6,6 +6,6 @@ This Python script performs nonlinear dynamic time-history analysis of an N-stor
 
 # FLOWCHART DOCUMENT: PDF_FLOWCHART_MDOF_DYNAMIC_TIME_HISTORY_u''g(t) = A sin(ωt)
 
- ![alt text](COVER_MDOF_DYNAMIC_TIME_HISTORY_u''g(t) = A sin ωt.jpg)
+ ![alt text](COVER.jpg)
 
 
