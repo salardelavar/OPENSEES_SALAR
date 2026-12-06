@@ -1,7 +1,6 @@
 ################################################################################################################
 #                          >> IN THE NAME OF ALLAH, THE MOST GRACIOUS, THE MOST MERCIFUL <<                    #
-#                                 PROGRESSIVE COLLAPSE ANALYSIS OF CONCRETE FRAME.                             #
-#                  EVALUATING STRAIN HARDENING AND ULTIMATE STRAIN CRITERIA USING OPENSEES                     #
+#                            PROGRESSIVE COLLAPSE ANALYSIS OF CONCRETE FRAME USING OPENSEES                    #
 #--------------------------------------------------------------------------------------------------------------#
 #                                                  DISPLACEMET CONTROL                                         #
 #--------------------------------------------------------------------------------------------------------------#
