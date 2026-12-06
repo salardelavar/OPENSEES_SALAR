@@ -1,4 +1,6 @@
 # PROGRESSIVE COLLAPSE ANALYSIS OF CONCRETE FRAME USING OPENSEES
 # تحلیل خرابی پیشرونده قاب بتنی با استفاده از اوپنسیس
 
- ![alt text](COVER.png)
+This Python script uses OpenSeesPy to investigate the progressive collapse behaviour of a two-dimensional, two-bay, two-story reinforced concrete frame through both static pushdown and dynamic column-removal analyses. The structural model incorporates fiber-based confined and unconfined concrete sections, nonlinear reinforcing steel with strain hardening and fracture limits, force-based beam-column elements, and corotational geometric transformations to capture large displacements and P–Delta effects. Initially, gravity loads are applied to the intact frame, after which a selected ground-story column is removed using an equivalent-load approach to maintain equilibrium. The static analysis then uses displacement control to progressively push down the damaged joint, evaluating load redistribution, beam axial tension, catenary action, maximum reinforcement strain, and the remaining load-carrying capacity. A separate transient analysis simulates sudden column removal using Newmark integration and Rayleigh damping to investigate the time-dependent response and potential dynamic collapse. Finally, the program generates structural deformation plots, pushdown capacity curves, catenary-action diagrams, reinforcement-strain histories, and an equal-energy bilinear idealization, while exporting the numerical results to Excel files for further engineering assessment.
+
+![alt text](COVER.png)
