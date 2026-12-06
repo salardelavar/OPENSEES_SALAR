@@ -4,29 +4,10 @@
 #--------------------------------------------------------------------------------------------------------------#
 #                                                  DISPLACEMET CONTROL                                         #
 #--------------------------------------------------------------------------------------------------------------#
-#                             THIS PROGRAM WRITTEN BY SALAR DELAVAR GHASHGHAEI (QASHQAI)                       #
+#                          THIS PROGRAM IS WRITTEN BY SALAR DELAVAR GHASHGHAEI (QASHQAI)                       #
 #                                        EMAIL: salar.d.ghashghaei@gmail.com                                   #
 ################################################################################################################
-"""
-[1] The analysis compares nonlinear rotational behavior of concrete beam-column
- elements under pushover lateral displacements using OpenSees.
-[2] Two material models—*Steel01* (bilinear without degradation) and *Hysteretic*
- (tri-linear with pinching and strength/stiffness degradation)—are used.
-[3] Both models are subjected to identical loading protocols to investigate pushover
- response under increasing drift demands.
-[4] In contrast, the *Hysteretic* model shows strength and stiffness degradation, capturing
- post-peak deterioration and pinching effects.
-[5] Element rotation histories reveal increasing divergence as inelastic demand accumulates
- across cycles.
-[6] The *Hysteretic* model produces reduced energy dissipation capacity due to pinching and 
-cumulative damage.
-[7] Peak rotation capacity is reduced in the *Hysteretic* model, indicating realistic modeling
- of damage and failure modes.
-[8] The comparison highlights the limitations of bilinear idealizations in capturing cyclic
- degradation in seismic applications.
-[9] Advanced modeling with calibrated degradation parameters is essential for accurate
- seismic performance prediction and collapse assessment.
-------------------------------------------------------------------------------------- 
+""" 
  Progressive collapse of reinforced concrete frames occurs when a local failure—due to accidental
   actions such as impact, explosion or fire—triggers a chain reaction of element removals, leading
   to partial or total structural loss. Advanced assessment hinges on capturing nonlinear material
@@ -134,12 +115,15 @@ ELE_ITER = ('-iter', 50, 1.0e-6)     # element-level Newton: default tol 1e-12 i
 #%%  MODEL
 def BUILD_FRAME():
     # Builds the intact frame. Returns dict with tags.
-    ops.wipe(); ops.model('basic', '-ndm', 2, '-ndf', 3)
+    ops.wipe()
+    ops.model('basic', '-ndm', 2, '-ndf', 3)
+    
     coreTag, coverTag, rebarTag, steelRaw = 1, 2, 3, 4
     # concrete: Concrete01 (no tension). NOTE: Concrete02 (tension softening) made the force-based beam-column
     # iteration diverge right after the column removal - Concrete01 is the robust choice for collapse analysis.
     ops.uniaxialMaterial('Concrete01', coreTag,  fcC, ec0C, fcUC, ecuC)
     ops.uniaxialMaterial('Concrete01', coverTag, fcU, ec0U, fcUU, ecuU)
+    
     # rebar: Steel02 (hardening) wrapped by MinMax -> stress drops to zero at +-esu (fracture)
     ops.uniaxialMaterial('Steel02', steelRaw, fy, Es, b_hard, 18.5, 0.925, 0.15)
     ops.uniaxialMaterial('MinMax', rebarTag, steelRaw, '-min', -esu, '-max', esu)
@@ -182,9 +166,11 @@ def BUILD_FRAME():
     return M
 
 def GRAVITY(M):
-    ops.timeSeries('Linear', 1); ops.pattern('Plain', 1, 1)
+    ops.timeSeries('Linear', 1)
+    ops.pattern('Plain', 1, 1)
     ops.eleLoad('-ele', *M['all_beams'], '-type', '-beamUniform', -W_GRAVITY)
-    ops.constraints('Plain'); ops.numberer('RCM'); ops.system('BandGeneral')
+    ops.constraints('Plain'); ops.numberer('RCM') 
+    ops.system('BandGeneral')
     S02.SET_DEFAULTS(TOL, MAX_ITER); ops.integrator('LoadControl', 0.1); ops.analysis('Static')
     for _ in range(10):
         if S02.ANALYSIS(TOL, MAX_ITER) != 0: raise RuntimeError('Gravity analysis failed')
@@ -225,8 +211,11 @@ def BEAM_AXIAL_TENSION(M):
 
 #%% [4a] STATIC PUSHDOWN
 def RUN_STATIC_PUSHDOWN():
-    M = BUILD_FRAME(); GRAVITY(M); F = REMOVE_COLUMN(M)
-    ops.timeSeries('Linear', 2); ops.pattern('Plain', 2, 2)
+    M = BUILD_FRAME()
+    GRAVITY(M)
+    F = REMOVE_COLUMN(M)
+    ops.timeSeries('Linear', 2)
+    ops.pattern('Plain', 2, 2)
     ops.load(M['push'], *(-F))                                     # release pattern: lambda = 0 -> 1 removes the column force
     ops.integrator('DisplacementControl', M['push'], 2, -D_INCR)
     S02.SET_DEFAULTS(TOL, MAX_ITER); ops.analysis('Static')
