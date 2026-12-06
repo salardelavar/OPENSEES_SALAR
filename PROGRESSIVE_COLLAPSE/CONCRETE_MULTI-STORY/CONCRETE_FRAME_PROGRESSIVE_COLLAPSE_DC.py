@@ -59,6 +59,24 @@
   Interpreting capacity curves and post-peak degradation provides insights on member detailing and
   overall frame robustness under accidental collapse scenarios.
 """
+#%%-----------------------------------------------------------------------------------
+# wikipedia: Progressive collapse
+'https://en.wikipedia.org/wiki/Progressive_collapse'
+# BOOK: Progressive Collapse Resilience of Concrete Structures: Mechanisms, Simulations and Experiments
+'https://link.springer.com/book/10.1007/978-981-99-0772-4'
+# REPORT: Computational Modeling of Progressive Collapse in Reinforced Concrete Frame Structures
+'https://peer.berkeley.edu/sites/default/files/webpeer710_mohamed_m._talaat_khalid_m._mosalam.pdf'
+# PAPER: The Performance of Resistance Progressive Collapse Analysis for High-Rise Frame-Shear Structure Based on OpenSees
+'https://onlinelibrary.wiley.com/doi/10.1155/2017/3518232'
+# PAPER: Benchmark Numerical Model for Progressive Collapse Analysis of RC Beam-Column Sub-Assemblages
+'https://www.mdpi.com/2075-5309/12/2/122?type=check_update&version=1'
+# PAPER: A computationally efficient numerical model for progressive collapse analysis of reinforced concrete structures
+'https://journals.sagepub.com/doi/10.1177/2041419619854768?icid=int.sj-full-text.similar-articles.2'
+# PAPER: The Performance of Resistance Progressive Collapse Analysis for High-Rise Frame-Shear Structure Based on OpenSees
+'https://onlinelibrary.wiley.com/doi/10.1155/2017/3518232'
+# PAPER: Refined dynamic progressive collapse analysis of RC structures
+'https://www.researchgate.net/publication/321948788_Refined_dynamic_progressive_collapse_analysis_of_RC_structures'
+#%%-----------------------------------------------------------------------------------
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -115,6 +133,8 @@ ELE_ITER = ('-iter', 50, 1.0e-6)     # element-level Newton: default tol 1e-12 i
 #%%  MODEL
 def BUILD_FRAME():
     # Builds the intact frame. Returns dict with tags.
+    
+    # Initialize the model
     ops.wipe()
     ops.model('basic', '-ndm', 2, '-ndf', 3)
     
