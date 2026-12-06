@@ -106,7 +106,7 @@ ecuU = -0.008       # [mm/mm] Concrete Compressive Ultimate Strain
  
 # STEEL
 # Reinforcing steel
-fy = 400            # [N/mm²] Steel Rebar Yield Strength   
+fy = 4000           # [N/mm²] Steel Rebar Yield Strength   
 Es = 2e5            # [N/mm²] Modulus of Elasticity
 ey = fy/Es          # [mm/mm] Steel Rebar Yield Strain
 fu = 1.1818*fy      # [N/mm²] Steel Rebar Ultimate Strength
@@ -246,7 +246,7 @@ def PUSHOVER_ANALYSIS(LENGTH_COL, LENGTH_BM, D_MAX, D_INCR, STEEL_KIND):
         ops.eleLoad('-ele', 12, '-type', '-beamUniform', DL * 1.00, 0.0)
     
     print('Model Built')  
-    """
+    
     NstepGravity = 10
     DGravity = 1/NstepGravity
     ops.integrator('LoadControl', DGravity) # determine the next time step for an analysis
@@ -260,7 +260,7 @@ def PUSHOVER_ANALYSIS(LENGTH_COL, LENGTH_BM, D_MAX, D_INCR, STEEL_KIND):
     ops.analyze(NstepGravity) # apply gravity
 
     ops.loadConst('-time', 0.0) #maintain constant gravity loads and reset time to zero
-    """
+    
     # Define uniform distributed load analysis
     ops.system('BandGeneral')
     ops.constraints('Plain')
@@ -305,8 +305,7 @@ def PUSHOVER_ANALYSIS(LENGTH_COL, LENGTH_BM, D_MAX, D_INCR, STEEL_KIND):
             ops.remove('sp', 12)     # REMOVE NODE 12
             ops.remove('sp', 13)     # REMOVE NODE 13
             # LINK INFO: https://openseespydoc.readthedocs.io/en/stable/src/remove.html
-            ops.domainChange()    # update the solver without element
-            # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/domainChange.html
+            ops.domainChange() # LINK INFO: https://openseespydoc.readthedocs.io/en/latest/src/domainChange.html
             delete_element = True 
             ops.integrator('DisplacementControl', 4, 2, -D_INCR) # SO, AFTER THE COLUMN COLLAPSES, WE APPLY A VERTICAL DISPLACEMENT INCREMENT
             S = ops.nodeReaction(1, 1) + ops.nodeReaction(2, 1) # SHEAR BASE REACTION
@@ -324,6 +323,7 @@ def PUSHOVER_ANALYSIS(LENGTH_COL, LENGTH_BM, D_MAX, D_INCR, STEEL_KIND):
             ops.remove('sp', 12)     # REMOVE NODE 12
             ops.remove('sp', 13)     # REMOVE NODE 13
             # LINK INFO: https://openseespydoc.readthedocs.io/en/stable/src/remove.html
+            ops.domainChange() # LINK INFO: https://openseespydoc.readthedocs.io/en/latest/src/domainChange.html
             delete_element = True 
             ops.integrator('DisplacementControl', 4, 2, -D_INCR) # SO, AFTER THE COLUMN COLLAPSES, WE APPLY A VERTICAL DISPLACEMENT INCREMENT
             S = ops.nodeReaction(1, 1) + ops.nodeReaction(2, 1) # SHEAR BASE REACTION
@@ -485,7 +485,7 @@ YLABEL = 'Base-Shear [N]'
 LEGEND01 = 'Curve'
 LEGEND02 = 'Bilinear Fitted'
 LEGEND03 = 'Undefined'
-TITLE = f'Last Data of BaseShear-Displacement Analysis - Ductility Ratio: {X[2]/X[1]:.4f} - Over Strength Factor: {Y[2]/Y[1]:.4f}'
+TITLE = f'BaseShear-Displacement Analysis - Ductility Ratio: {X[2]/X[1]:.4f} - Over Strength Factor: {Y[2]/Y[1]:.4f}'
 COLOR = 'black'
 BC.PLOT_2D(np.abs(DISP_X), np.abs(FORCE_S), X, Y, X, Y, XLABEL, YLABEL, TITLE, LEGEND01, LEGEND02, LEGEND03, COLOR='black', Z=2) 
 #print(f'\t\t Ductility Ratio: {Y[2]/Y[1]:.4f}')
@@ -519,7 +519,7 @@ YLABEL = 'Base-Axial [N]'
 LEGEND01 = 'Curve'
 LEGEND02 = 'Bilinear Fitted'
 LEGEND03 = 'Undefined'
-TITLE = f'Last Data of BaseAxial-Displacement Analysis - Ductility Ratio: {X[2]/X[1]:.4f} - Over Strength Factor: {Y[2]/Y[1]:.4f}'
+TITLE = f'BaseAxial-Displacement Analysis - Ductility Ratio: {X[2]/X[1]:.4f} - Over Strength Factor: {Y[2]/Y[1]:.4f}'
 COLOR = 'black'
 BC.PLOT_2D(np.abs(DISP_Y), np.abs(FORCE_A), X, Y, X, Y, XLABEL, YLABEL, TITLE, LEGEND01, LEGEND02, LEGEND03, COLOR='black', Z=2) 
 #print(f'\t\t Ductility Ratio: {YY[2]/YY[1]:.4f}')
@@ -570,5 +570,3 @@ ops.printModel("-JSON", "-file", "CONCRETE_FRAME_PROGRESSIVE_COLLAPSE.json")
 #%%------------------------------------------------------------------------------ 
 
     
-
-
