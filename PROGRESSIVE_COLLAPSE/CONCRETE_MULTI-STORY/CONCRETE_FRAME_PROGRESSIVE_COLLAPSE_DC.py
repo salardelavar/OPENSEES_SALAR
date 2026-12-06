@@ -130,6 +130,7 @@ MAX_ITER, TOL = 200, 1.0e-5
 NIP = 5
 ELE_ITER = ('-iter', 50, 1.0e-6)     # element-level Newton: default tol 1e-12 is below round-off for N-mm units
 
+#%%-----------------------------------------------------------------------------------
 #%%  MODEL
 def BUILD_FRAME():
     # Builds the intact frame. Returns dict with tags.
@@ -208,8 +209,9 @@ def REMOVE_COLUMN(M):
     ops.timeSeries('Constant', 3); ops.pattern('Plain', 3, 3)
     ops.load(M['push'], *F)                                        # keeps equilibrium after removal
     return F
-
-#%% response helpers 
+    
+#%%-----------------------------------------------------------------------------------
+#%% Response helpers 
 def MAX_REBAR_STRAIN(M):
     # Largest tensile rebar strain in all beam/column sections (eps = eps0 - y*kappa in OpenSees).
     worst = 0.0
@@ -229,6 +231,7 @@ def BEAM_AXIAL_TENSION(M):
     DATA = ops.eleResponse(left, 'force')[3], -ops.eleResponse(right, 'force')[0]
     return DATA
 
+#%%-----------------------------------------------------------------------------------
 #%% [4a] STATIC PUSHDOWN
 def RUN_STATIC_PUSHDOWN():
     M = BUILD_FRAME()
@@ -270,6 +273,7 @@ def RUN_STATIC_PUSHDOWN():
     DATA = M, {k: np.array(v) for k, v in R.items()}, status
     return DATA
 
+#%%-----------------------------------------------------------------------------------
 #%% [4b] DYNAMIC REMOVAL
 def RUN_DYNAMIC_REMOVAL():
     M = BUILD_FRAME()
@@ -313,7 +317,8 @@ def RUN_DYNAMIC_REMOVAL():
     
     DATA = M, {k: np.array(v) for k, v in r.items()}, status
     return DATA
-
+    
+#%%-----------------------------------------------------------------------------------
 #%% RUN
 if __name__ == '__main__':
     print(f'fy={fy} MPa  ey={ey:.5f}  esu={esu}  b_hard={b_hard:.5f}  Ec={Ec:.0f}')
