@@ -86,7 +86,7 @@ import ANALYSIS_FUNCTION as S02
 import CONCRETE_SECTION_FUN as S03
 import PLOT_2D as S04
 import BILINEAR_CURVE as BC
-
+#%%-----------------------------------------------------------------------------------
 #%% PARAMETERS 
 # geometry
 nBay, nStory = 2, 2                       # Number of Bay and Story
