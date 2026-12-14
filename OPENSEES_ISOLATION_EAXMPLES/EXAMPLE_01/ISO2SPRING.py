@@ -3,7 +3,7 @@
 #               CYCLIC RESPONSE OF A TWO-SPRING SEISMIC ISOLATOR USING OPENSEESPY                 #
 #-------------------------------------------------------------------------------------------------#
 # Original Tcl: K. Ryan, November 22, 2005                                                        #
-# Modifed Python: Salar Delavar Ghashghaei (Qashqai) December 14, 2026                            #
+# Modified to Python Version : Salar Delavar Ghashghaei (Qashqai) December 14, 2026               #
 # SDOF isolator under a rigid mass, pseudo-static sinusoidal lateral force.                       #
 # Units: cm; unit mass.                                                                           #
 #-------------------------------------------------------------------------------------------------#
@@ -28,34 +28,35 @@
 # OPENSEES USER MANUAL PAGE 197
 'https://opensees.berkeley.edu/OpenSees/manuals/usermanual/OpenSeesCommandLanguageManualJune2006.pdf'
 #%% -------------------------------------------------
-import math
 import matplotlib.pyplot as plt
 import numpy as np
 import openseespy.opensees as ops
+import ANALYSIS_FUNCTION as S02
 #%% -------------------------------------------------
 # Parameters
 g = 982.0
-Tb = 2.5            # period associated with second stiffness k2o
-PPcr = 0.001        # P/Pcr (vary for Figure 4a)
-PPo = 0.25          # P/Po  (vary for Figure 4b)
-M = 1.0             # unit mass
-S = 20.0            # bearing shape factor
-uy = 1.0            # yield displacement
-mu = 0.1            # strength coefficient
+Tb = 2.5                     # period associated with second stiffness k2o
+PPcr = 0.001                 # P/Pcr
+PPo = 0.25                   # P/Po
+M = 1.0                      # unit mass
+S = 20.0                     # bearing shape factor
+uy = 1.0                     # yield displacement
+mu = 0.1                     # strength coefficient
 
-MAX_ITERATIONS = 5000
-MAX_TOLERANCE = 1.0e-12
+MAX_ITERATIONS = 5000        # Convergence iteration for test
+MAX_TOLERANCE = 1.0e-6       # Convergence tolerance for test  
+ANA_STEP = 1500              # Analysis steps
 
-wb = 2.0 * math.pi / Tb
-k2o = wb**2 * M
-Fyo = mu * M * g + k2o * uy
-k1 = Fyo / uy
-kvo = 6.0 * S**2 * k2o
-Pcr = M * g / PPcr
-Pe = 50.0 * Pcr
-Ps = Pcr / 50.0
-hb = Ps / k2o
-Po = M * g / PPo
+wb = 2.0 * np.pi / Tb        # Circular frequency of the isolated system for the target period Tb
+k2o = wb**2 * M              # Nominal post-yield lateral stiffness, from k = ω²M.
+Fyo = mu * M * g + k2o * uy  # Nominal yield force, the characteristic strength μW plus the k₂ force at yield.
+k1 = Fyo / uy                # Initial elastic lateral stiffness.
+kvo = 6.0 * S**2 * k2o       # Nominal vertical stiffness, estimated from the shape factor S.
+Pcr = M * g / PPcr           # Critical buckling load, back-calculated from the chosen P/Pcr
+Pe = 50.0 * Pcr              # Euler (flexural) buckling load of the bearing, assumed as 50 Pcr.
+Ps = Pcr / 50.0              # Shear rigidity of the bearing, chosen so that Pcr = √(Ps·Pe).
+hb = Ps / k2o                # Equivalent height of the two-spring model, from k = Ps/h
+Po = M * g / PPo             # Reference axial load controlling strength degradation, Fy = Fyo(1 − e^(−P/Po)).
 #%% -------------------------------------------------
 # Model
 
@@ -100,7 +101,7 @@ uv_gravity = ops.nodeDisp(2, 2)
 #%% -------------------------------------------------
 # Cyclic lateral load
 k2oest = k2o * (1.0 - PPcr**2)              # degraded post-yield stiffness
-Fyoest = Fyo * (1.0 - math.exp(-PPo))       # degraded yield strength
+Fyoest = Fyo * (1.0 - np.exp(-PPo))         # degraded yield strength
 Fu = Fyoest + k2oest * 20.0                 # targets roughly 20 cm
 
 ops.timeSeries("Trig", 2, 0.0, 1.5, 1.0)    # tStart, tEnd, period
@@ -125,10 +126,11 @@ ops.integrator("LoadControl", 0.01, 1, 0.001, 0.1)
 ops.analysis("Static")
 
 t, u, uv, V, N = [0.0], [0.0], [uv_gravity], [0.0], [P]
-for step in range(1500):
-    if ops.analyze(1) != 0:
+for step in range(ANA_STEP):
+    OK = ops.analyze(1)
+    if OK != 0:
+        S02.ANALYSIS(OK, 1, MAX_TOLERANCE, MAX_ITERATIONS) # CHECK THE ANALYSIS
         print(f"Analysis stopped at step {step + 1}, t = {ops.getTime():.4f}")
-        break
     f = ops.eleResponse(1, "force")          # global forces at both nodes
     # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/eleResponse.html
     t.append(ops.getTime())
