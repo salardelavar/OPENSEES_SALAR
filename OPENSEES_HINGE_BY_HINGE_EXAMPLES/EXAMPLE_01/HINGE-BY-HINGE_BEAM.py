@@ -7,7 +7,7 @@
 #                               E-mail:salar.d.ghashghaei@gmail.com                               #
 ###################################################################################################
 """
- This python script revisits Example 6.3.1, a fixed-ended beam with a concentrated
+ This python script revisits Example 6.3.1 (Plastic Design and Second-Order Analysis of Steel Frames - W.F. Chen ), a fixed-ended beam with a concentrated
  load at one-third span, by replacing the book's hand slope-deflection solution with
  two numerical approaches. The first is a hinge-by-hinge elastic-perfectly-plastic
  analysis built on the direct stiffness method, where each plastic hinge is modeled
@@ -63,6 +63,10 @@ print(f"Theoretical collapse load Pc = 9Mp/L = {Pc_th:.1f} kN")
 # PART 1 - hinge-by-hinge, direct stiffness method
 def beam_k(Lel):
     # 2D Euler-Bernoulli beam, dofs [v_i, th_i, v_j, th_j].
+    """
+    beam_k(): Builds the 4×4 elastic stiffness matrix of a 2D Euler-Bernoulli beam element (vertical displacement and rotation at each end) from EI and the element length.
+    It is the basic building block used to assemble the global stiffness matrix for segments AB and BC.
+    """
     c = EI / Lel**3
     return c * np.array([[ 12,    6*Lel,  -12,    6*Lel],
                          [6*Lel, 4*Lel**2, -6*Lel, 2*Lel**2],
@@ -71,6 +75,10 @@ def beam_k(Lel):
 
 def release(k, dof):
     # Static condensation of one end rotation (moment at that end = 0).
+    """
+    release(): Applies static condensation to remove one end rotation from an element stiffness matrix, so the moment at that end becomes zero.
+    This is how a plastic hinge is modeled: once a section reaches Mp, its end is released and only the extra load is carried by the remaining structure.
+    """
     k = k.copy()
     r = dof
     kk = k - np.outer(k[:, r], k[r, :]) / k[r, r]
@@ -92,6 +100,10 @@ def section_moments(f_end):
     # Sagging-positive section moments at A, B, C from element end forces.
     # f = k u  -> [V_i, M_i, V_j, M_j] with M_i, M_j counter-clockwise (+)
     # Sagging moment at left end i of an element = -M_i ; at right end j = +M_j
+    """
+    section_moments(): Converts the element end forces (from k·u) into sagging-positive bending moments at sections A, B and C.
+    This gives one consistent sign convention, so the code can compare each section's moment with ±Mp to find the next hinge.
+    """
     MA = -f_end[0][1]
     MB = f_end[0][3]
     MC = f_end[1][3]
@@ -164,15 +176,23 @@ path_P_hh = np.array(path_P); path_v_hh = np.array(path_v)
 # PART 2 - OpenSeesPy fiber model
 
 def run_opensees(nel_per_seg=8, n_ip=5, nfib=80, vmax=0.12, steps=1200):
+    """
+    run_opensees(): Builds the OpenSeesPy model (nodes, fixed supports, rectangular fiber section with elastic-perfectly-plastic steel,
+    force-based beam-column elements) and pushes point B down in displacement control.
+    It returns the load-deflection history plus the final moment diagram, which the script uses for the plots.
+    """
+    # Reset model
     ops.wipe()
     ops.model('basic', '-ndm', 2, '-ndf', 3)
 
-    # nodes
+    # Nodes
     xs = list(np.linspace(0, a, nel_per_seg + 1)) + \
          list(np.linspace(a, L, int(nel_per_seg * 2) + 1)[1:])
     for i, x in enumerate(xs):
         ops.node(i + 1, float(x), 0.0)
     nB = nel_per_seg + 1                     # node under the load
+    
+    # Constrains
     ops.fix(1, 1, 1, 1)
     ops.fix(len(xs), 1, 1, 1)
 
@@ -252,6 +272,10 @@ ax[1].set_title("Bending-moment diagram at collapse"); ax[1].grid(alpha=.3); ax[
 kap_y = fy / E / (Hd/2)
 kap = np.linspace(0, 8*kap_y, 400)
 def M_kappa(k):
+    """
+    M_kappa(): Computes the analytical moment-curvature relation of the rectangular section for a given curvature: linear (EI·κ) before yield and a reduced elastic core after yield.
+    It approaches Mp = 1.5·My as curvature grows, and it is used only for the third plot.
+    """
     ky = kap_y
     if k <= ky: return EI * k
     c = (Hd/2) * ky / k            # half-depth of elastic core
