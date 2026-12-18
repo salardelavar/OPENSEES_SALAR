@@ -1,7 +1,7 @@
 ###################################################################################################
 #                >> IN THE NAME OF ALLAH, THE MOST GRACIOUS, THE MOST MERCIFUL <<                 #
 #        HINGE-BY-HINGE AND NONLINEAR FIBER-SECTION ANALYSIS OF A FIXED-ENDED STEEL BEAM:         #
-#                                 STIFFNESS METHOD VS. OPENSEESPY                                 #
+#                            STIFFNESS METHOD VS. OPENSEESPY VERIFICATION                         #
 #-------------------------------------------------------------------------------------------------#
 #             THIS PYTHON SCRIPT IS WRITTEN BY SALAR DELAVAR GHASHGHAEI (QASHQAI)                 #
 #                               E-mail:salar.d.ghashghaei@gmail.com                               #
