@@ -37,6 +37,11 @@ Example 6.3.1 (fixed-ended beam, point load P at L/3) re-done numerically.
 Units: kN, m.
 """
 # BOOK: Plastic Design and Second-Order Analysis of Steel Frames - W.F. Chen 
+'https://link.springer.com/chapter/10.1007/978-1-4613-8428-1_7'
+# YOUTUBE VIDEO: Pushover Analysis of Fixed Support Beam with Hinge by Hinge Method in C programming
+'https://www.youtube.com/watch?v=Zd0JRMtRBkk&t=34s'    
+# YOUTUBE VIDEO: Pushover Analysis of Steel Frame Structures with Hinge by Hinge Method in EXCEL
+'https://www.youtube.com/watch?v=UqZxtnJgWWA'    
 #%% ----------------------------------------------------------
 import numpy as np
 import matplotlib.pyplot as plt
@@ -50,9 +55,9 @@ Hd  = 0.40           # [m] Rectangular section depth
 E   = 200e6          # [kPa] Modulus of Elasticity (200 GPa)
 fy  = 355e3          # [kPa] Yield Strength (355 MPa)
 
-A_  = bw * Hd
-I_  = bw * Hd**3 / 12
-EI  = E * I_
+A_  = bw * Hd                        # [m^2] Section Area
+I_  = bw * Hd**3 / 12                # [m^4] Section Moment of Inertia
+EI  = E * I_                         # Section Elastic Flextural Rigidity
 Mp  = fy * bw * Hd**2 / 4            # Plastic moment, rectangular section
 My  = fy * bw * Hd**2 / 6            # Yield moment
 Pc_th = 3 * Mp / a                   # Collapse load from mechanism = 9Mp/L
@@ -197,14 +202,17 @@ def run_opensees(nel_per_seg=8, n_ip=5, nfib=80, vmax=0.12, steps=1200):
     ops.fix(len(xs), 1, 1, 1)
 
     # material: elastic-perfectly-plastic steel
-    ops.uniaxialMaterial('Steel01', 1, fy, E, 0.0001)
+    ops.uniaxialMaterial('Steel01', 1, fy, E, 0.0)
+    # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/steel01.html
     # rectangular fiber section  (y = depth, z = width)
     ops.section('Fiber', 1)
     ops.patch('rect', 1, nfib, 1, -Hd/2, -bw/2, Hd/2, bw/2)
     ops.beamIntegration('Lobatto', 1, 1, n_ip)
+    # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/Lobatto.html
     ops.geomTransf('Linear', 1)
     for i in range(len(xs) - 1):
         ops.element('forceBeamColumn', i + 1, i + 1, i + 2, 1, 1)
+        # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/ForceBeamColumn.html
 
     # load: unit vertical force at B, displacement control on vB
     ops.timeSeries('Linear', 1)
@@ -213,6 +221,7 @@ def run_opensees(nel_per_seg=8, n_ip=5, nfib=80, vmax=0.12, steps=1200):
 
     ops.system('BandGeneral')
     ops.numberer('RCM')
+    # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/RCM.html
     ops.constraints('Plain')
     ops.test('NormDispIncr', 1e-9, 100)
     ops.algorithm('Newton')
@@ -222,22 +231,28 @@ def run_opensees(nel_per_seg=8, n_ip=5, nfib=80, vmax=0.12, steps=1200):
 
     P, v = [0.0], [0.0]
     for _ in range(steps):
-        ok = ops.analyze(1)
-        if ok != 0:
+        OK = ops.analyze(1)
+        if OK != 0:
             ops.algorithm('ModifiedNewton')
-            ok = ops.analyze(1)
+            # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/modifiedNewton.html
+            OK = ops.analyze(1)
             ops.algorithm('Newton')
-            if ok != 0:
-                print("OpenSees analysis stopped (convergence)"); break
+            if OK != 0:
+                print("OpenSees analysis stopped (convergence)")
+                break
         lam = ops.getTime()                      # = applied load factor = P
-        P.append(lam); v.append(-ops.nodeDisp(nB, 2))
+        P.append(lam)
+        v.append(-ops.nodeDisp(nB, 2))
     # moment diagram at final state
     xs_m, M_m = [], []
     for e in range(len(xs) - 1):
         f = ops.eleResponse(e + 1, 'localForce')   # [N_i,V_i,M_i,N_j,V_j,M_j]
+        # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/eleResponse.html
         xs_m += [xs[e], xs[e + 1]]
         M_m += [-f[2], f[5]]                       # sagging positive
-    return np.array(P), np.array(v), np.array(xs_m), np.array(M_m)
+    
+    DATA = np.array(P), np.array(v), np.array(xs_m), np.array(M_m)
+    return DATA
 
 P_os, v_os, x_m, M_m = run_opensees()
 print(f"\nOpenSees max load = {P_os.max():.1f} kN  "
@@ -256,17 +271,24 @@ for (nm, P, v) in hinge_log:
 ax[0].axhline(Pc_th, c='k', ls=':', label=f"$P_c = 9M_p/L$ = {Pc_th:.0f} kN")
 ax[0].plot(d_book[last]*1000, Pc_th, 'ks', ms=9, mfc='none',
            label=f"Book $\\delta_B$ (last hinge {last}) = {d_book[last]*1000:.1f} mm")
-ax[0].set_xlabel("Deflection under load, $\\delta_B$ [mm]"); ax[0].set_ylabel("P [kN]")
-ax[0].set_title("Load-deflection"); ax[0].grid(alpha=.3); ax[0].legend(fontsize=8)
+ax[0].set_xlabel("Deflection under load, $\\delta_B$ [mm]")
+ax[0].set_ylabel("P [kN]")
+ax[0].set_title("Load-deflection")
+ax[0].grid(alpha=.3)
+ax[0].legend(fontsize=8)
 ax[0].set_xlim(0, 60)
 
 # (2) moment diagram near collapse (OpenSees, last step) vs mechanism
 ax[1].plot(x_m, M_m, 'C0-', lw=2, label=f"OpenSees at P = {P_os[-1]:.0f} kN")
-ax[1].axhline(Mp, c='k', ls=':'); ax[1].axhline(-Mp, c='k', ls=':')
+ax[1].axhline(Mp, c='k', ls=':') 
+ax[1].axhline(-Mp, c='k', ls=':')
 ax[1].plot([0, a, L], [-Mp, Mp, -Mp], 'rs', label="Plastic hinges (A, B, C)")
 ax[1].invert_yaxis()
-ax[1].set_xlabel("x [m]"); ax[1].set_ylabel("M [kN·m] (sagging +, axis inverted)")
-ax[1].set_title("Bending-moment diagram at collapse"); ax[1].grid(alpha=.3); ax[1].legend(fontsize=8)
+ax[1].set_xlabel("x [m]")
+ax[1].set_ylabel("M [kN·m] (sagging +, axis inverted)")
+ax[1].set_title("Bending-moment diagram at collapse") 
+ax[1].grid(alpha=.3)
+ax[1].legend(fontsize=8)
 
 # (3) moment-curvature of the section (analytical) for context
 kap_y = fy / E / (Hd/2)
@@ -284,7 +306,8 @@ Mk = np.array([M_kappa(k) for k in kap])
 ax[2].plot(kap/kap_y, Mk, lw=2)
 ax[2].axhline(My, c='gray', ls='--', label=f"$M_y$ = {My:.0f} kN·m")
 ax[2].axhline(Mp, c='k', ls=':', label=f"$M_p$ = {Mp:.0f} kN·m (1.5 $M_y$)")
-ax[2].set_xlabel("$\\kappa/\\kappa_y$"); ax[2].set_ylabel("M [kN·m]")
+ax[2].set_xlabel("$\\kappa/\\kappa_y$") 
+ax[2].set_ylabel("M [kN·m]")
 ax[2].set_title(f"Rectangular section {bw*1000:.0f}x{Hd*1000:.0f} mm, $f_y$={fy/1e3:.0f} MPa")
 ax[2].grid(alpha=.3); ax[2].legend(fontsize=8)
 
