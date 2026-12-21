@@ -1,6 +1,6 @@
 ###################################################################################################
 #                >> IN THE NAME OF ALLAH, THE MOST GRACIOUS, THE MOST MERCIFUL <<                 #
-#     HINGE-BY-HINGE AND NONLINEAR FIBER-SECTION ANALYSIS OF A PINNED-BASE STEEL PORTAL FRAME:     #
+#     HINGE-BY-HINGE AND NONLINEAR FIBER-SECTION ANALYSIS OF A PINNED-BASE STEEL PORTAL FRAME:    #
 #                            STIFFNESS METHOD VS. OPENSEESPY VERIFICATION                         #
 #-------------------------------------------------------------------------------------------------#
 #             THIS PYTHON SCRIPT IS WRITTEN BY SALAR DELAVAR GHASHGHAEI (QASHQAI)                 #
