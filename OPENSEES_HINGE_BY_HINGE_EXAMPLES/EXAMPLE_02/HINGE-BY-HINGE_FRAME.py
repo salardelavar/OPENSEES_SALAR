@@ -233,15 +233,21 @@ def run_opensees(n_el=10, n_ip=5, nfib=80, vmax=0.12, steps=1500):
     ops.analysis('Static')
 
     res = [(0.0, 0.0, 0.0)]
-    for _ in range(steps):
-        ok = ops.analyze(1)
-        if ok != 0:
+    for zz in range(steps):
+        OK = ops.analyze(1)
+        if OK != 0:
             ops.algorithm('ModifiedNewton')
             # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/modifiedNewton.html
-            ok = ops.analyze(1)
+            OK = ops.analyze(1)
             ops.algorithm('Newton')
-            if ok != 0: print("OpenSees stopped (convergence)"); break
+            
+            if OK != 0: 
+                print("OpenSees stopped (convergence)")
+                break
         res.append((ops.getTime(), -ops.nodeDisp(n3, 2), ops.nodeDisp(n4, 1)))
+        if OK == 0:
+            print(f'Step {zz+1} Done.')
+            
     # tension-inside moments at the end of the run, along the loop
     xs, M = [], []
     for e in range(4 * n_el):
@@ -279,7 +285,9 @@ def draw_moment(ax, M2, M3, M4, title, scale=0.9):
                             xytext=(0, 5), textcoords='offset points')
     for k, (nm, p) in enumerate(zip("12345", xy)):
         ax.annotate(nm, p, fontsize=9, color='r', xytext=(-10, -12), textcoords='offset points')
-    ax.set_aspect('equal'); ax.set_title(title); ax.axis('off')
+    ax.set_aspect('equal')
+    ax.set_title(title)
+    ax.axis('off')
 
 fig, ax = plt.subplots(2, 2, figsize=(14, 10))
 # (a) P - delta_3v
@@ -307,5 +315,5 @@ ax[0, 1].legend(fontsize=8)
 draw_moment(ax[1, 0], M_tot["2"], M_tot["3"], M_tot["4"], "M-diagram at collapse - hinge-by-hinge (book: $M_2$ = +0.143 $M_p$)")
 draw_moment(ax[1, 1], M2_os, M3_os, M4_os, f"M-diagram - OpenSeesPy (P = {res_os[-1,0]:.0f} kN)")
 plt.tight_layout() 
-plt.savefig("/mnt/user-data/outputs/frame_example_fig_6_12.png", dpi=140)
+plt.savefig("frame_example_fig_6_12.png", dpi=140)
 print("saved figure")
