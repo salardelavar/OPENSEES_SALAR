@@ -21,4 +21,8 @@
  the horizontal deflection of point 4, together with the collapse moment diagrams of both
  methods, so it can serve as a verification benchmark that links classical plastic theory to
  nonlinear finite element practice, and it is easily adapted by changing the column height,
- span, load ratio, section dimensions, or material strength
+ span, load ratio, section dimensions, or material strength.
+
+ An educational example for the basics of nonlinear static analysis and the concept of the plastic hinge.
+
+![alt text](COVER.png)
