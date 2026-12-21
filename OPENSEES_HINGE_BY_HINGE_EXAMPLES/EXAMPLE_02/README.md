@@ -1,5 +1,7 @@
 # HINGE-BY-HINGE AND NONLINEAR FIBER-SECTION ANALYSIS OF A PINNED-BASE STEEL PORTAL FRAME: STIFFNESS METHOD VS. OPENSEESPY VERIFICATION
 
+# تحلیل مفصل‌به‌مفصل و تحلیل غیرخطی مقطع فایبری یک قاب خمشی فولادی با پای مفصلی: صحت‌سنجی روش سختی با OpenSeesPy
+
  This python script revisits the rectangular portal frame of Fig. 6.12 (Plastic Design and
  Second-Order Analysis of Steel Frames - W.F. Chen), a pinned-base frame loaded by a vertical
  load P at midspan and a horizontal load 0.4P at the left eaves, by replacing the book's
