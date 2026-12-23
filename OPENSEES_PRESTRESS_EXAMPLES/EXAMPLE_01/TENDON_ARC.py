@@ -68,6 +68,8 @@ g_sw = 25.0*A     # [kN/m] Self-weight
 q_imp = 20.0      # [kN/m] Imposed load (assumed: change as needed)
 w_ext = g_sw + q_imp   # [kN/m] downward, unfactored
 
+ELE_TYPE = 'ElasticTimoshenkoBeam' # OR 'elasticBeamColumn'
+
 y   = lambda x: eA + (eB-eA)*x/L - 4*s*(x/L - (x/L)**2)
 dy  = lambda x: (eB-eA)/L - 4*s*(1/L - 2*x/L**2)
 d2y = 8*s/L**2
@@ -88,7 +90,7 @@ anchorB = np.array([-P*COS(L), -P*SIN(L),  eB*P*COS(L)])
 X = np.linspace(0, L, n+1)
 gp, gw = np.polynomial.legendre.leggauss(8)
 
-def OPENSEES_FUN(prestress, external):
+def OPENSEES_FUN(prestress, external, ELE_TYPE):
     # Reset model
     ops.wipe()
     ops.model('basic', '-ndm', 2, '-ndf', 3)
@@ -102,8 +104,19 @@ def OPENSEES_FUN(prestress, external):
     ops.fix(n+1, 0, 1, 0)
     ops.geomTransf('Linear', 1)
     for i in range(n):
-        ops.element('elasticBeamColumn', i+1, i+1, i+2, A, float(Ec), I, 1)
-        # INFO LINK: https://openseespydoc.readthedocs.io/en/stable/src/elasticBeamColumn.html
+        if ELE_TYPE == 'elasticBeamColumn':
+            ops.element('elasticBeamColumn', i+1, i+1, i+2, A, float(Ec), I, 1)
+            # INFO LINK: https://openseespydoc.readthedocs.io/en/stable/src/elasticBeamColumn.html
+    
+        if ELE_TYPE == 'ElasticTimoshenkoBeam':
+            nu = 0.2              # [-] Poisson's ratio of concrete
+            G  = Ec/(2*(1+nu))    # [kN/m2] Shear modulus
+            kappa = 5/6           # [-] Shear correction factor, rectangular section
+            Avy = kappa*A         # [m2] Effective shear area
+            ops.element('ElasticTimoshenkoBeam', i+1, i+1, i+2,
+            float(Ec), float(G), A, I, float(Avy), 1)
+            # https://openseespydoc.readthedocs.io/en/latest/src/ElasticTimoshenkoBeam.html
+            
     ops.timeSeries('Linear', 1)
     ops.pattern('Plain', 1, 1)
     if prestress:
@@ -145,9 +158,9 @@ def OPENSEES_FUN(prestress, external):
         
     return DATA
 
-cases = {"Prestress": OPENSEES_FUN(True, False),
-         "External UDL": OPENSEES_FUN(False, True),
-         "Combined": OPENSEES_FUN(True, True)}
+cases = {"Prestress": OPENSEES_FUN(True, False, ELE_TYPE),
+         "External UDL": OPENSEES_FUN(False, True, ELE_TYPE),
+         "Combined": OPENSEES_FUN(True, True, ELE_TYPE)}
 xs = np.column_stack([X[:-1], X[1:]]).ravel()
 
 #%% ----------------------------------------------------------
