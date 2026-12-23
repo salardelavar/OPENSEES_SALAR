@@ -5,3 +5,5 @@ This script is a linear-elastic, load-balancing analysis of a 10 m simply suppor
 Structurally, the prestress is self-equilibrated, so it produces no support reactions in this determinate beam, and the primary moment at any section is P y cos θ. At midspan it gives −2398 kNm against +719 kNm from the external load, leaving a net hogging moment of −1679 kNm and about 0.56 mm of camber. With roughly 3000 kN of axial compression, gross-section theory gives about 0.24 MPa tension at the top and 4.24 MPa compression at the bottom at midspan. The results should be read as a conceptual check rather than a design: losses, creep, shrinkage, cracking and load factors are ignored, and with L/h ≈ 3.3 this is a deep member where shear deformation and disturbed anchorage regions matter, so a strut-and-tie or 2D/3D nonlinear FE model would be the appropriate next step. In the first figure, the reactions shown still come from the combined run rather than prestress alone.
 
  Assumes constant P (no friction/losses), linear elastic concrete, small deflections.
+
+ ![alt text](COVER.png)
