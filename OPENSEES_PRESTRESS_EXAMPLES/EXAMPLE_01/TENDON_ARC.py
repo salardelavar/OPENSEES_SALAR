@@ -71,14 +71,44 @@ w_ext = g_sw + q_imp   # [kN/m] downward, unfactored
 ELE_TYPE = 'ElasticTimoshenkoBeam' # OR 'elasticBeamColumn'
 
 y   = lambda x: eA + (eB-eA)*x/L - 4*s*(x/L - (x/L)**2)
+"""
+y(x)
+Returns the tendon eccentricity at position x, measured from the centroidal axis (positive up).
+It is the straight chord from eA to eB minus a parabolic sag s.
+"""
 dy  = lambda x: (eB-eA)/L - 4*s*(1/L - 2*x/L**2)
+"""
+dy(x)
+Returns the tendon slope dy/dx at position x.
+It is used to find the tendon inclination; the curvature d2y = 8s/L² is a constant, not a function.
+"""
 d2y = 8*s/L**2
 COS = lambda x: 1/np.sqrt(1 + dy(x)**2)        # exact
+"""
+COS(x)
+Returns the exact cosine of the tendon angle, 1/√(1 + y′²).
+It resolves P into its horizontal component without the small-slope approximation.
+"""
 SIN = lambda x: dy(x)*COS(x)                   # exact
+"""
+SIN(x)
+Returns the exact sine of the tendon angle, y′·cos θ.
+It resolves P into its vertical component.
+"""
 
 # tendon load on concrete per unit horizontal length
 wx = lambda x: -P*dy(x)*d2y*COS(x)**3
+"""
+wx(x)
+Returns the horizontal load the tendon applies to the concrete per unit horizontal length.
+It equals d(P cos θ)/dx = −P·y′·y″·cos³θ, positive towards B.
+"""
 wy = lambda x:  P*d2y*COS(x)**3
+"""
+wy(x)
+Returns the vertical load the tendon applies to the concrete per unit horizontal length.
+It equals d(P sin θ)/dx = P·y″·cos³θ, positive upward.
+"""
 
 thA, thB = np.arctan(dy(0)), np.arctan(dy(L))
 anchorA = np.array([ P*COS(0),  P*SIN(0), -eA*P*COS(0)])   # Fx, Fy, Mz
@@ -91,6 +121,11 @@ X = np.linspace(0, L, n+1)
 gp, gw = np.polynomial.legendre.leggauss(8)
 
 def OPENSEES_FUN(prestress, external, ELE_TYPE):
+    """
+    OPENSEES_FUN():
+    Builds the beam model, applies prestress and/or the external UDL, and runs a linear static analysis.
+    It returns N, V, M, rotations, vertical displacements and support reactions.
+    """
     # Reset model
     ops.wipe()
     ops.model('basic', '-ndm', 2, '-ndf', 3)
@@ -147,6 +182,11 @@ def OPENSEES_FUN(prestress, external, ELE_TYPE):
         ops.reactions()
         f = np.array([ops.eleResponse(i+1, 'localForce') for i in range(n)])
         pairs = lambda a, b: np.column_stack([a, b]).ravel()
+        """
+        pairs():
+        Interleaves the i-end and j-end values of all elements into one array.
+        This lets the force diagrams show the jumps at nodes.
+        """
     
     DATA = dict(
         N=pairs(-f[:, 0], f[:, 3]),        # tension +
@@ -185,10 +225,20 @@ fig, ax = plt.subplots(3, 1, figsize=(11, 12), sharex=True,
                        gridspec_kw={"height_ratios": [1.3, 1.5, 0.8]})
 
 def supports(a, yb, d):
+    """
+    supports():
+    Draws the support symbols on axis a, at a distance d below level yb.
+    A triangle marks the pin at A and a circle marks the roller at B.
+    """
     a.plot(0, yb-d, "^", ms=16, c="k")
     a.plot(L, yb-d, "o", ms=14, c="k")
 
 def arrow(a, tail, head, color="k"):
+    """
+    arrow():
+    Draws an arrow from tail to head on axis a.
+    It is used to show the distributed and anchorage loads.
+    """
     a.annotate("", xy=head, xytext=tail,
                arrowprops=dict(arrowstyle="-|>", color=color, lw=2))
 
