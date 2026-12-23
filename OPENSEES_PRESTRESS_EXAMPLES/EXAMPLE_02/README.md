@@ -1,7 +1,6 @@
 # EXACT-SLOPE EQUIVALENT-LOAD ANALYSIS OF A V-PROFILE PRESTRESSED CONCRETE BEAM USING OPENSEESPY
 
  This script is a linear-elastic, equivalent-load analysis of a 10 m simply supported
- prestressed beam (500 x 3000 mm, f'c = 25 MPa) with a V-shaped tendon, deviated at
  midspan and carrying a constant 3000 kN. The exact tendon slopes are retained. The
  tendon becomes forces P cos θ and P sin θ with end moments Pe cos θ at the anchorages,
  and at the deviator an upward force of about 1397 kN, a horizontal force of 53 kN
@@ -22,3 +21,5 @@
  deformation and disturbed regions at the anchorages and deviator matter.
 
  Assumes constant P (no friction/losses), linear elastic concrete, small deflections.
+
+ ![alt text](COVER.png)
