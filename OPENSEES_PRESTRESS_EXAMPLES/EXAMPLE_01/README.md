@@ -1,5 +1,7 @@
 # EXACT-SLOPE EQUIVALENT-LOAD ANALYSIS OF A PARABOLICALLY PRESTRESSED CONCRETE BEAM USING OPENSEESPY
 
+# تحلیل تیر بتنی پیش‌تنیده با کابل سهموی به روش بار معادل با شیب دقیق، با استفاده از اوپنسیس
+
  This Python script performs an exact-slope equivalent-load analysis of a simply supported,
  parabolically prestressed concrete beam using OpenSeesPy. It models a 10 m beam with a
  parabolic prestressing tendon (eccentricities eA = 0.20 m and eB = 0.60 m, midspan
