@@ -1,9 +1,29 @@
 # EXACT-SLOPE EQUIVALENT-LOAD ANALYSIS OF A PARABOLICALLY PRESTRESSED CONCRETE BEAM USING OPENSEESPY
 
-This script is a linear-elastic, load-balancing analysis of a 10 m simply supported prestressed beam (500 × 3000 mm, f′c = 25 MPa) with a parabolic tendon carrying a constant 3000 kN. Instead of the usual small-angle result, w = 8Ps/L², it keeps the exact slope terms. The tendon becomes anchorage forces P cos θ and P sin θ, end moments Pe cos θ, a varying vertical load P y″cos³θ and a horizontal load −P y′y″cos³θ, whose eccentricity is included as a distributed moment. These are lumped onto the nodes of 200 elastic beam-column elements, and self-weight plus 20 kN/m imposed load (57.5 kN/m in total) is applied as an element load. Prestress, external load and the combination are run separately, giving N, V, M, rotation and deflection, with statics checks on midspan moment and UDL deflection.
-
-Structurally, the prestress is self-equilibrated, so it produces no support reactions in this determinate beam, and the primary moment at any section is P y cos θ. At midspan it gives −2398 kNm against +719 kNm from the external load, leaving a net hogging moment of −1679 kNm and about 0.56 mm of camber. With roughly 3000 kN of axial compression, gross-section theory gives about 0.24 MPa tension at the top and 4.24 MPa compression at the bottom at midspan. The results should be read as a conceptual check rather than a design: losses, creep, shrinkage, cracking and load factors are ignored, and with L/h ≈ 3.3 this is a deep member where shear deformation and disturbed anchorage regions matter, so a strut-and-tie or 2D/3D nonlinear FE model would be the appropriate next step. In the first figure, the reactions shown still come from the combined run rather than prestress alone.
-
+ This Python script performs an exact-slope equivalent-load analysis of a simply supported,
+ parabolically prestressed concrete beam using OpenSeesPy. It models a 10 m beam with a
+ parabolic prestressing tendon (eccentricities e_A = 0.20 m and e_B = 0.60 m, midspan
+ sag s = 1.2 m) subjected to a constant prestressing force P = 3000 kN. The code first
+ defines the tendon geometry and its derivatives, then derives the exact equivalent
+ distributed loads (w_x horizontal and w_y vertical) that the curved tendon exerts
+ on the concrete, together with the concentrated anchorage forces and moments at the
+ ends. Self-weight plus an imposed uniform load are combined into an external downward
+ UDL. Three linear-elastic analyses are run with OpenSeesPy (200 beam-column elements):
+ prestress alone, external UDL alone, and the combined case. Nodal forces from the
+ equivalent loads are integrated with Gauss quadrature and applied as nodal loads;
+ reactions, axial force, shear, moment, rotation and deflection diagrams are extracted 
+ for each case.
+ 
+ The results are printed for quick verification (mid-span moment and deflection checks
+ against closed-form expressions) and visualised in two multi-panel figures. 
+ The first figure shows the beam cross-section with the tendon profile, the
+ equivalent vertical and horizontal distributed loads, the anchorage forces, and the
+ support reactions. The second figure overlays the axial-force, shear, moment, rotation
+ and deflection diagrams for the three load cases, making the beneficial effect of prestress
+ (counteracting the external-load moment and reducing deflections) immediately apparent.
+ All units are consistent (kN, m) and the analysis assumes constant prestress (no friction
+ losses), linear-elastic concrete and small deflections.
+ 
  Assumes constant P (no friction/losses), linear elastic concrete, small deflections.
 
  ![alt text](COVER.png)
