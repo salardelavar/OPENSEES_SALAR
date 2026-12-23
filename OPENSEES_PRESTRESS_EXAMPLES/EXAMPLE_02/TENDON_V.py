@@ -67,9 +67,29 @@ w_ext = g_sw + q_imp   # [kN/m] downward, unfactored
 ELE_TYPE = 'ElasticTimoshenkoBeam' # OR 'elasticBeamColumn'
 
 y   = lambda x: eA + (eB-eA)*x/L - s*(1 - np.abs(2*x/L - 1))
+"""
+y(x)
+Returns the tendon eccentricity at position x, measured from the centroidal axis (positive up).
+It is the straight chord from eA to eB minus a V-shaped drop that reaches s at midspan.
+"""
 dy  = lambda x: (eB-eA)/L + np.where(x < L/2, -2*s/L, 2*s/L)
+"""
+dy(x)
+Returns the tendon slope, which is constant on each side of midspan (−0.20 and +0.28).
+The jump at L/2 is why a concentrated deviator force replaces a distributed load.
+"""
 COS = lambda x: 1/np.sqrt(1 + dy(x)**2)        # exact
+"""
+COS(x)
+Returns the exact cosine of the tendon angle, 1/√(1 + y′²).
+It gives the horizontal component of P without the small-slope approximation.
+"""
 SIN = lambda x: dy(x)*COS(x)                   # exact
+"""
+SIN(x)
+Returns the exact sine of the tendon angle, y′·cos θ.
+It gives the vertical component of P at the anchorages and deviator.
+"""
 
 thA, thB = np.arctan(dy(0)), np.arctan(dy(L))
 anchorA = np.array([ P*COS(0),  P*SIN(0), -eA*P*COS(0)])   # Fx, Fy, Mz
@@ -83,6 +103,11 @@ Fx, Fy = P*(c2-c1), P*(SIN(L)-SIN(0))          # deviator force on beam
 deviator = np.array([Fx, Fy, -y(L/2)*Fx])
 
 def OPENSEES_FUN(prestress, external, ELE_TYPE):
+    """
+    OPENSEES_FUN()
+    Builds the beam model, applies the anchorage and deviator loads and/or the UDL, and runs a linear static analysis.
+    It returns N, V, M, rotations, vertical displacements and support reactions.
+    """
     # Reset model
     ops.wipe()
     ops.model('basic', '-ndm', 2, '-ndf', 3)
@@ -131,6 +156,11 @@ def OPENSEES_FUN(prestress, external, ELE_TYPE):
         ops.reactions()
         f = np.array([ops.eleResponse(i+1, 'localForce') for i in range(n)])
     pairs = lambda a, b: np.column_stack([a, b]).ravel()
+    """
+    pairs()
+    Interleaves the i-end and j-end values of all elements into one array.
+    This preserves the jumps in the N, V and M diagrams at the deviator.
+    """
     
     DATA = dict(
         N=pairs(-f[:, 0], f[:, 3]),        # tension +
@@ -169,10 +199,20 @@ fig, ax = plt.subplots(3, 1, figsize=(11, 12), sharex=True,
                        gridspec_kw={"height_ratios": [1.3, 1.5, 1]})
 
 def supports(a, yb, d):
+    """
+    supports()
+    Draws the support symbols on axis a, at a distance d below level yb.
+    A triangle marks the pin at A and a circle marks the roller at B.
+    """
     a.plot(0, yb-d, "^", ms=16, c="k")
     a.plot(L, yb-d, "o", ms=14, c="k")
 
 def arrow(a, tail, head, color="k"):
+    """
+    arrow()
+    Draws an arrow from tail to head on axis a.
+    It is used to show the deviator and anchorage forces.
+    """
     a.annotate("", xy=head, xytext=tail,
                arrowprops=dict(arrowstyle="-|>", color=color, lw=2))
 
