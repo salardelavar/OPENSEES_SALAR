@@ -1,5 +1,8 @@
 # EXACT-SLOPE EQUIVALENT-LOAD ANALYSIS OF A V-PROFILE PRESTRESSED CONCRETE BEAM USING OPENSEESPY
 
+# تحلیل تیر بتنی پیش‌تنیده با کابل V شکل به روش بار معادل با شیب دقیق، با استفاده از اوپنسیس
+
+ 
  This script is a linear-elastic, equivalent-load analysis of a 10 m simply supported
  midspan and carrying a constant 3000 kN. The exact tendon slopes are retained. The
  tendon becomes forces P cos θ and P sin θ with end moments Pe cos θ at the anchorages,
