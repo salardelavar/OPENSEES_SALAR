@@ -1,4 +1,4 @@
-# EXACT-SLOPE EQUIVALENT-LOAD ANALYSIS OF A PARABOLICALLY PRESTRESSED CONCRETE BEAM USING OPENSEESPY VERIFICATION
+# EXACT-SLOPE EQUIVALENT-LOAD ANALYSIS OF A PARABOLICALLY PRESTRESSED CONCRETE BEAM USING OPENSEESPY
 
 This script is a linear-elastic, load-balancing analysis of a 10 m simply supported prestressed beam (500 × 3000 mm, f′c = 25 MPa) with a parabolic tendon carrying a constant 3000 kN. Instead of the usual small-angle result, w = 8Ps/L², it keeps the exact slope terms. The tendon becomes anchorage forces P cos θ and P sin θ, end moments Pe cos θ, a varying vertical load P y″cos³θ and a horizontal load −P y′y″cos³θ, whose eccentricity is included as a distributed moment. These are lumped onto the nodes of 200 elastic beam-column elements, and self-weight plus 20 kN/m imposed load (57.5 kN/m in total) is applied as an element load. Prestress, external load and the combination are run separately, giving N, V, M, rotation and deflection, with statics checks on midspan moment and UDL deflection.
 
