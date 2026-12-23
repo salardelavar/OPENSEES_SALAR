@@ -2,10 +2,10 @@
 
  This Python script performs an exact-slope equivalent-load analysis of a simply supported,
  parabolically prestressed concrete beam using OpenSeesPy. It models a 10 m beam with a
- parabolic prestressing tendon (eccentricities e_A = 0.20 m and e_B = 0.60 m, midspan
+ parabolic prestressing tendon (eccentricities eA = 0.20 m and eB = 0.60 m, midspan
  sag s = 1.2 m) subjected to a constant prestressing force P = 3000 kN. The code first
  defines the tendon geometry and its derivatives, then derives the exact equivalent
- distributed loads (w_x horizontal and w_y vertical) that the curved tendon exerts
+ distributed loads (wx horizontal and wy vertical) that the curved tendon exerts
  on the concrete, together with the concentrated anchorage forces and moments at the
  ends. Self-weight plus an imposed uniform load are combined into an external downward
  UDL. Three linear-elastic analyses are run with OpenSeesPy (200 beam-column elements):
