@@ -1,6 +1,6 @@
 # FINDING REQUIRED DEPTH OF A PARABOLICALLY PRESTRESSED BEAM USING OPENSEESPY 
 
-
+# تعیین ارتفاع موردنیاز تیر پیش‌تنیده با کابل سهموی با استفاده از OpenSeesPy
 OpenSeesPy Analysis and Iterative Sizing Procedure
 --------------------------------------------------
 This Python script determines the minimum required depth Hd of a simply
