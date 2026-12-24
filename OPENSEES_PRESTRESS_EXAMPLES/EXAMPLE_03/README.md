@@ -32,3 +32,5 @@ bending-moment, shear-force and deflection diagrams for the three load
 cases. Together these outputs allow a designer to verify both the
 serviceability limit state against cracking and the overall structural
 response of the prestressed member.
+
+ ![alt text](COVER.png)
