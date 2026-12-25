@@ -4,6 +4,9 @@
 Example 4.2 (Krishna Raju): straight-tendon pretensioned rectangular beam, OpenSeesPy.
 Units: kN, m. Plotted stresses in MPa, compression positive.
 
+
+BOOK: Prestressed Concrete-N. Krishna Raju- Mcgraw Hill - 4th Ed - 2007
+
 THIS PYTHON SCRIPT IS WRITTEN BY SALAR DELAVAR GHASHGHAEI (QASHQAI) 
 """
 import numpy as np
@@ -15,7 +18,7 @@ gamma, q = 24.0, 6.0                 # [kN/m] Concrete density [kN/m^3], live lo
 E = 35.0e6                           # [kN/m^2] ASSUMED (not given): affects deflection only
 A, I = b*h, b*h**3/12
 Z = I/(h/2)
-g = gamma*A                          # self-weight [kN/m]
+g = gamma*A                          # [kN/m] Self-weight
 
 # Tendon: 15 wires at 65 mm and 3 wires at 275 mm from the soffit
 y_p = (15*65 + 3*275)/18/1000        # [m] Resultant height
