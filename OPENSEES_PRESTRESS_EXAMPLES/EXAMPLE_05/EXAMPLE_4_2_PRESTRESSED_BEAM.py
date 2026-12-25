@@ -26,9 +26,11 @@ e = h/2 - y_p                        # [m] Eccentricity below centroid
 P = 300.0                            # book's rounded value of 840*18*19.7 N = 297.9 kN
 n = 60                               # elements (even, so there is a midspan node)
 X = np.linspace(0, L, n+1)
+
+ELE_TYPE =  'elasticBeamColumn' # OR 'ElasticTimoshenkoBeam'
 #%% ----------------------------------------------------------
 # OPENSEESPY FUNCTION
-def OPENSEESPY_ANALYZE_FUN(prestress=False, w=0.0):
+def OPENSEESPY_ANALYZE_FUN(prestress=False, w=0.0, ELE_TYPE='elasticBeamColumn'):
     # Linear static analysis; returns N (tension +), M (sagging +), deflection [mm].
     
     # Reset model
@@ -44,8 +46,20 @@ def OPENSEESPY_ANALYZE_FUN(prestress=False, w=0.0):
     ops.fix(n+1, 0, 1, 0)
     ops.geomTransf('Linear', 1)
     for i in range(n):
-        ops.element('elasticBeamColumn', i+1, i+1, i+2, A, E, I, 1)
-        # https://openseespydoc.readthedocs.io/en/latest/src/elasticBeamColumn.html
+        
+        if ELE_TYPE == 'elasticBeamColumn':
+            ops.element('elasticBeamColumn', i+1, i+1, i+2, A, float(E), I, 1)
+            # INFO LINK: https://openseespydoc.readthedocs.io/en/stable/src/elasticBeamColumn.html
+            
+        if ELE_TYPE == 'ElasticTimoshenkoBeam':
+            nu = 0.2              # [-] Poisson's ratio of concrete
+            G  = E/(2*(1+nu))     # [kN/m2] Shear modulus
+            kappa = 5/6           # [-] Shear correction factor, rectangular section
+            Avy = kappa*A         # [m2] Effective shear area
+            ops.element('ElasticTimoshenkoBeam', i+1, i+1, i+2,
+            float(E), float(G), A, I, float(Avy), 1)
+            # https://openseespydoc.readthedocs.io/en/latest/src/ElasticTimoshenkoBeam.html
+            
     ops.timeSeries('Linear', 1)
     ops.pattern('Plain', 1, 1)
     if prestress:                    # anchorage forces and end moments
@@ -80,10 +94,11 @@ def stresses(r):
     DATA = (axial + bend)/1000, (axial - bend)/1000
     return DATA
 
-parts = {'Prestress': OPENSEESPY_ANALYZE_FUN(prestress=True), 'Self-weight': OPENSEESPY_ANALYZE_FUN(w=g),
-         'Live load': OPENSEESPY_ANALYZE_FUN(w=q)}
-service = {'Transfer: P + self-weight': OPENSEESPY_ANALYZE_FUN(True, g),
-           'Service: P + self-weight + live': OPENSEESPY_ANALYZE_FUN(True, g+q)}
+parts = {'Prestress': OPENSEESPY_ANALYZE_FUN(prestress=True, ELE_TYPE='elasticBeamColumn'),
+         'Self-weight': OPENSEESPY_ANALYZE_FUN(w=g, ELE_TYPE='elasticBeamColumn'),
+         'Live load': OPENSEESPY_ANALYZE_FUN(w=q, ELE_TYPE='elasticBeamColumn')}
+service = {'Transfer: P + self-weight': OPENSEESPY_ANALYZE_FUN(True, g, ELE_TYPE='elasticBeamColumn'),
+           'Service: P + self-weight + live': OPENSEESPY_ANALYZE_FUN(True, g+q, ELE_TYPE='elasticBeamColumn')}
 allc = {**parts, **service}
 mid = n//2
 
