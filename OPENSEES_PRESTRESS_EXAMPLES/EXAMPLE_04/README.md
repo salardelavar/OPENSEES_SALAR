@@ -1,5 +1,6 @@
 # FINDING REQUIRED DEPTH OF A STRAIGHT-TENDON PRESTRESSED BEAM USING OPENSEESPY
 
+# تعیین عمق مورد نیاز تیر پیش‌تنیده با تاندون مستقیم با استفاده از OpenSeesPy
 OpenSeesPy Analysis and Iterative Sizing Procedure
 --------------------------------------------------
 This Python script determines the minimum required depth Hd of a simply
