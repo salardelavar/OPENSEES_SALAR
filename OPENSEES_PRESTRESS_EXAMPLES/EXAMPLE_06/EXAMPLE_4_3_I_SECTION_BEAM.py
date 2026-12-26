@@ -24,8 +24,8 @@ rects = np.array([[0.10, 0.06, 0.00],    # bottom flange
 bw, hr, y0 = rects.T
 Ai, yi = bw*hr, y0 + hr/2
 A = Ai.sum()
-yb = (Ai*yi).sum()/A                 # centroid above soffit
-yt = h - yb                          # centroid below top
+yb = (Ai*yi).sum()/A                 # [m] centroid above soffit
+yt = h - yb                          # [m] centroid below top
 I = (bw*hr**3/12 + Ai*(yi - yb)**2).sum()
 Zt, Zb = I/yt, I/yb
 g = gamma*A                          # [kN/m] self-weight
@@ -76,6 +76,8 @@ def OPENSEESPY_ANALYZE_FUN(prestress=False, w=0.0, ELE_TYPE='elasticBeamColumn')
     if w:
         for i in range(n):
             ops.eleLoad('-ele', i+1, '-type', '-beamUniform', -w)
+            # INFO LINK: https://openseespydoc.readthedocs.io/en/latest/src/eleload.html
+            
     ops.system('BandGeneral')
     ops.numberer('Plain')
     ops.constraints('Plain')
