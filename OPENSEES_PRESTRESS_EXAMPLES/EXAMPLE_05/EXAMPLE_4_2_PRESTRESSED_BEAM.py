@@ -15,7 +15,8 @@ import matplotlib.pyplot as plt
 #%% ----------------------------------------------------------
 L, b, h = 6.0, 0.20, 0.30            # [m] span, width, depth
 gamma, q = 24.0, 6.0                 # [kN/m] Concrete density [kN/m^3], live load 
-E = 35.0e6                           # [kN/m^2] ASSUMED (not given): affects deflection only
+fc = 25.0                            # [MPa] Specified concrete cylinder compressive strength, f′c
+E = 4700*np.sqrt(fc)*1000            # [kN/m2] Concrete elastic modulus from the ACI 318 formula for normal-weight concrete, converted from MPa to kN/m²
 A, I = b*h, b*h**3/12
 Z = I/(h/2)
 g = gamma*A                          # [kN/m] Self-weight
