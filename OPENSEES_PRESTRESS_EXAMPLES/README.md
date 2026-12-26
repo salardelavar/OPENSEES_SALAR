@@ -12,3 +12,6 @@
 
 # EXAMPLE_05: 
 ![alt text](https://github.com/salardelavar/OPENSEES_SALAR/blob/main/OPENSEES_PRESTRESS_EXAMPLES/EXAMPLE_05/COVER.png)
+
+# EXAMPLE_06: 
+![alt text](https://github.com/salardelavar/OPENSEES_SALAR/blob/main/OPENSEES_PRESTRESS_EXAMPLES/EXAMPLE_06/COVER.png)
