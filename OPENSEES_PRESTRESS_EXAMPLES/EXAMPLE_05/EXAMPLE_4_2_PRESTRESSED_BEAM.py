@@ -139,7 +139,7 @@ a1.invert_yaxis()
 a1.set(title='Bending moment (sagging +, tension side)', ylabel='kNm')
 a2.axhline(0, c='k', lw=0.8)
 a2.set(title='Extreme-fibre stresses (compression +)', ylabel='MPa')
-a3.set(title='Deflection (up +, assumed E = {E:.3e} kN/m^2)', ylabel='mm', xlabel='x (m)')
+a3.set(title=f'Deflection (up +, assumed E = {E:.3e} kN/m^2)', ylabel='mm', xlabel='x (m)')
 for a in (a1, a2, a3):
     a.grid(alpha=0.3); a.legend(fontsize=8)
 plt.tight_layout()
