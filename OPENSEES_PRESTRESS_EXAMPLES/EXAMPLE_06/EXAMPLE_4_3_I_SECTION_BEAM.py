@@ -14,7 +14,8 @@ import matplotlib.pyplot as plt
 #%% ----------------------------------------------------------
 L, h = 8.0, 0.40                     # [m] span, overall depth
 gamma, q = 24.0, 2.0                 # [kN/m] concrete density [kN/m^3], live load
-E = 35.0e6                           # [kN/m^2] ASSUMED (not given): affects deflection only
+fc = 25.0                            # [MPa] Specified concrete cylinder compressive strength, f′c
+E = 4700*np.sqrt(fc)*1000            # [kN/m2] Concrete elastic modulus from the ACI 318 formula for normal-weight concrete, converted from MPa to kN/m²
 
 # Section rectangles (width, height, bottom level above soffit) [m]
 rects = np.array([[0.10, 0.06, 0.00],    # bottom flange
