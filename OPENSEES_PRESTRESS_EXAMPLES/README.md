@@ -16,5 +16,8 @@
 # EXAMPLE_06: 
 ![alt text](https://github.com/salardelavar/OPENSEES_SALAR/blob/main/OPENSEES_PRESTRESS_EXAMPLES/EXAMPLE_06/COVER.png)
 
+# EXAMPLE_07: 
+![alt text](https://github.com/salardelavar/OPENSEES_SALAR/blob/main/OPENSEES_PRESTRESS_EXAMPLES/EXAMPLE_07/COVER.png)
+
 This folder presents structural analysis examples of prestressed concrete structures using OpenSees and Python, developed by Salar Delavar Ghashghaei (Qashqai). The examples demonstrate the application of numerical modeling and structural analysis techniques for prestressed concrete systems. Please note that the content may not be entirely free of errors or inaccuracies.
 
