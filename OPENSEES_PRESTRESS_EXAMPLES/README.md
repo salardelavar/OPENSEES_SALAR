@@ -1,5 +1,5 @@
-# PRESTRESSED CONCRETE BEAM EXAMPLES IN OPENSEESPY
-# مثال‌های تیر بتنی پیش‌تنیده در اوپنسیس
+# PRESTRESSED CONCRETE BEAM VARIOUS EXAMPLES IN OPENSEESPY
+# مثال‌های متنوع در مورد تیر بتنی پیش‌تنیده در اوپنسیس
 
 
 
