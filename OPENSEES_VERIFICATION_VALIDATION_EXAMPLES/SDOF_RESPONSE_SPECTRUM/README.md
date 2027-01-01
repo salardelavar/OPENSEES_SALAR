@@ -2,6 +2,6 @@
 
 # مقایسه طیف‌های پاسخ الاستیک و غیرالاستیک (عکس‌العمل پایه، تغییرمکان، سرعت، شتاب) یک سیستم یک‌درجه‌آزادی غیرخطی هیسترتیک تحت اثر حرکت زمین (روش المان محدود در پایتون و صحت‌سنجی با OpenSeesPy)
 
-
-![alt text](SDOF_RESPONSE_SPECTRUM.jpg)
+FLOWCHART PDF FILE: PDF_SDOF_FLOWCHART_STORY_RESPONSE
+![alt text](COVER.jpg)
 
